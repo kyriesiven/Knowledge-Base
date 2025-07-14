@@ -1,8 +1,14 @@
 package com.siven.wiki.controller;
 
+import com.siven.wiki.domain.Test;
+import com.siven.wiki.service.TestService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.annotation.Resource;
+import java.util.List;
 
 @RestController // RestController返回字符串    Controller返回页面
 public class TestController {
@@ -13,5 +19,13 @@ public class TestController {
     @RequestMapping("/hello")
     public String hello() {
         return testHello;
+    }
+
+    @Resource
+    private TestService testService;
+
+    @GetMapping("/test/list")
+    public List<Test> list() {
+        return testService.list();
     }
 }
