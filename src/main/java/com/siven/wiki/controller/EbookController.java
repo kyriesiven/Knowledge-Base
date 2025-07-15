@@ -1,8 +1,9 @@
 package com.siven.wiki.controller;
 
 
-import com.siven.wiki.domain.Ebook;
+import com.siven.wiki.req.EbookReq;
 import com.siven.wiki.resp.CommonResp;
+import com.siven.wiki.resp.EbookResp;
 import com.siven.wiki.service.EbookService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,10 +20,10 @@ public class EbookController {
     private EbookService ebookService;
 
     @GetMapping("/list")
-    public CommonResp EbookList() {
+    public CommonResp EbookList(EbookReq req) {
 
-        CommonResp<List<Ebook>> resp = new CommonResp<>();
-        List<Ebook> list =ebookService.list();
+        CommonResp<List<EbookResp>> resp = new CommonResp<>();
+        List<EbookResp> list = ebookService.list(req);
         resp.setContent(list);
         return resp;
     }
