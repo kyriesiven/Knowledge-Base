@@ -6,11 +6,10 @@ import com.siven.wiki.domain.EbookExample;
 import com.siven.wiki.mapper.EbookMapper;
 import com.siven.wiki.req.EbookReq;
 import com.siven.wiki.resp.EbookResp;
-import org.springframework.beans.BeanUtils;
+import com.siven.wiki.util.CopyUtil;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -27,14 +26,22 @@ public class EbookService{
 
         List<Ebook> ebookList = ebookMapper.selectByExample(ebookExample);  // 查询
 
-        List<EbookResp> respList = new ArrayList<>();
-        for (Ebook ebook : ebookList){
-            EbookResp ebookResp = new EbookResp();
-            BeanUtils.copyProperties(ebook,ebookResp);  // 拷贝属性：ebook -> ebookResp
-            respList.add(ebookResp);
-        }
+//        List<EbookResp> respList = new ArrayList<>();
+//        for (Ebook ebook : ebookList){
+//              //EbookResp ebookResp = new EbookResp();
+//              //BeanUtils.copyProperties(ebook,ebookResp);  // 拷贝属性：ebook -> ebookResp
 
-        return respList;
+//              // 对象复制
+//              EbookResp ebookResp = CopyUtil.copy(ebook, EbookResp.class);
+
+//            respList.add(ebookResp);
+//        }
+
+        // 列表复制
+        List<EbookResp> List = CopyUtil.copyList(ebookList, EbookResp.class);
+
+
+        return List;
     }
 
 }
