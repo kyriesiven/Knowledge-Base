@@ -9,10 +9,31 @@ import axios from "axios";
 
 axios.defaults.baseURL = process.env.VUE_APP_SERVER;
 
+/**
+ * axios拦截器
+ */
+axios.interceptors.request.use(function (config) {
+    console.log('请求参数：', config);
+    return config;
+}, error => {
+    return Promise.reject(error);
+});
+axios.interceptors.response.use(function (response) {
+    console.log('返回结果：', response);
+    return response;
+}, error => {
+    console.log('返回错误：', error);
+    return Promise.reject(error);
+});
+
+
+
+
                                     // #app,选择器，肯定有div id="app"
 const app = createApp(App);
 app.use(store).use(router).use(Antd).mount('#app');
 // Vue CLI初始执行main.ts将内容App.vue渲染到index.html，完成页面显示
+
 
 // 全局使用图标
 const icons: any = Icons;
