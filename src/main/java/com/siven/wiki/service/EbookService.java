@@ -8,6 +8,7 @@ import com.siven.wiki.req.EbookReq;
 import com.siven.wiki.resp.EbookResp;
 import com.siven.wiki.util.CopyUtil;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -22,7 +23,10 @@ public class EbookService{
 
         EbookExample ebookExample = new EbookExample();
         EbookExample.Criteria criteria = ebookExample.createCriteria();   // Criteria 对象，供后续链式调用
-        criteria.andNameLike("%" + req.getName() + "%");   // 模糊查询
+        if(!ObjectUtils.isEmpty(req.getName())) {
+            criteria.andNameLike("%" + req.getName() + "%");   // 模糊查询
+        }
+
 
         List<Ebook> ebookList = ebookMapper.selectByExample(ebookExample);  // 查询
 
