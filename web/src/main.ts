@@ -5,6 +5,9 @@ import store from './store'
 import Antd from 'ant-design-vue'  // 导入整个组件库的 JavaScript 逻辑
 import 'ant-design-vue/dist/antd.css'  // 全局 CSS 样式文件
 import * as Icons from '@ant-design/icons-vue'   // 图标
+import axios from "axios";
+
+axios.defaults.baseURL = process.env.VUE_APP_SERVER;
 
                                     // #app,选择器，肯定有div id="app"
 const app = createApp(App);
