@@ -1,12 +1,16 @@
 package com.siven.wiki.service;
 
 
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.siven.wiki.domain.Ebook;
 import com.siven.wiki.domain.EbookExample;
 import com.siven.wiki.mapper.EbookMapper;
 import com.siven.wiki.req.EbookReq;
 import com.siven.wiki.resp.EbookResp;
 import com.siven.wiki.util.CopyUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -15,6 +19,8 @@ import java.util.List;
 
 @Service
 public class EbookService{
+
+    private static final Logger LOG = LoggerFactory.getLogger(EbookService.class);
 
     @Resource
     private EbookMapper ebookMapper;
@@ -28,7 +34,11 @@ public class EbookService{
         }
 
 
+        PageHelper.startPage(1, 3);
         List<Ebook> ebookList = ebookMapper.selectByExample(ebookExample);  // 查询
+        PageInfo<Ebook> pageInfo = new PageInfo<>(ebookList);
+        LOG.info("总行数：{}", pageInfo.getTotal());
+        LOG.info("总页数：{}", pageInfo.getPages());
 
 //        List<EbookResp> respList = new ArrayList<>();
 //        for (Ebook ebook : ebookList){
