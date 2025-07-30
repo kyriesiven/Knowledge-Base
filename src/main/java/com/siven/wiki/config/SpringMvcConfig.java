@@ -1,6 +1,6 @@
 //package com.siven.wiki.config;
 //
-//// 拦截器
+//// 拦截器Interceptor
 //
 //import com.siven.wiki.interceptor.LogInterceptor;
 //import org.springframework.context.annotation.Configuration;

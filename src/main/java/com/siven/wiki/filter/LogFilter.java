@@ -1,6 +1,6 @@
 //package com.siven.wiki.filter;
 //
-//// 过滤器
+//// 过滤器Filter
 //import org.slf4j.Logger;
 //import org.slf4j.LoggerFactory;
 //import org.springframework.stereotype.Component;

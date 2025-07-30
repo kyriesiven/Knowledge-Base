@@ -39,7 +39,7 @@ export default defineComponent({
     const ebooks:any = ref();
     const pagination:any = ref({
       current: 1,
-      pageSize: 2,
+      pageSize: 4,
       total: 0
     });
     const loading:any = ref(false);
@@ -85,15 +85,22 @@ export default defineComponent({
     /**
      * 数据查询
      **/
-    const handleQuery = (params: any) => {
+    const handleQuery = (p: any) => {
       loading.value = true;
-      axios.get("/ebook/list", params).then((response) => {
+      axios.get("/ebook/list", {
+        params:{
+          page: p.page,
+          size: p.size
+        }
+      }).then((response) => {
         loading.value = false;
         const data = response.data;
-        ebooks.value = data.content;
+        ebooks.value = data.content.list;  // list即后端返回数据中content下的list
 
         // 重置分页按钮
-        pagination.value.current = params.page;
+        pagination.value.current = p.page;
+        pagination.value.total = data.content.total;
+
       });
     };
 
@@ -109,7 +116,15 @@ export default defineComponent({
     };
 
     onMounted(() => {
-      handleQuery({});
+      handleQuery({
+        /**
+         * page size与后端传入参数一致
+         *
+         */
+        // 初始页面为1
+        page: 1,
+        size: pagination.value.pageSize
+      });
     });
 
     return {
