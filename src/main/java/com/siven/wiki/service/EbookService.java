@@ -8,6 +8,7 @@ import com.siven.wiki.domain.EbookExample;
 import com.siven.wiki.mapper.EbookMapper;
 import com.siven.wiki.req.EbookReq;
 import com.siven.wiki.resp.EbookResp;
+import com.siven.wiki.resp.PageResp;
 import com.siven.wiki.util.CopyUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +26,7 @@ public class EbookService{
     @Resource
     private EbookMapper ebookMapper;
 
-    public List<EbookResp> list(EbookReq req){
+    public PageResp<EbookResp> list(EbookReq req){
 
         EbookExample ebookExample = new EbookExample();
         EbookExample.Criteria criteria = ebookExample.createCriteria();   // Criteria 对象，供后续链式调用
@@ -34,7 +35,12 @@ public class EbookService{
         }
 
 
-        PageHelper.startPage(1, 3);
+        /**
+         * 实现了分页查询电子书列表的功能。
+         * 通过PageHelper插件对查询结果进行分页处理，获取当前页数据，
+         * 并使用PageInfo封装分页信息（如总行数、总页数），最后记录日志输出分页详情。
+         */
+        PageHelper.startPage(req.getPage(), req.getSize());  // 开启分页插件，设置当前页码和每页显示条数
         List<Ebook> ebookList = ebookMapper.selectByExample(ebookExample);  // 查询
         PageInfo<Ebook> pageInfo = new PageInfo<>(ebookList);
         LOG.info("总行数：{}", pageInfo.getTotal());
@@ -51,11 +57,15 @@ public class EbookService{
 //            respList.add(ebookResp);
 //        }
 
+
         // 列表复制
         List<EbookResp> List = CopyUtil.copyList(ebookList, EbookResp.class);
 
+        PageResp<EbookResp> pageResp = new PageResp();
+        pageResp.setTotal(pageInfo.getTotal());
+        pageResp.setList(List);
 
-        return List;
+        return pageResp;
     }
 
 }
