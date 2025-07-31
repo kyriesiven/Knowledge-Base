@@ -146,10 +146,24 @@ export default defineComponent({
     const modalLoading:any = ref(false);     // 模态框加载状态
     const handleModalOk = () => {
       modalLoading.value = true;
-      setTimeout(() => {
-        modalVisible.value = false;
-        modalLoading.value = false;
-      }, 2000);
+      axios.post("ebook/save", ebook.value).then((response) => {
+        const data = response.data;  // data = commonResp
+        if (data.success){
+          modalVisible.value = false;
+          modalLoading.value = false;
+
+          // 重新加载列表
+          handleQuery({
+            /**
+             * page size与后端传入参数一致
+             *
+             */
+            // 重新查询当前这个分页组件，所在的这个页码
+            page: pagination.value.current,
+            size: pagination.value.pageSize
+          });
+        }
+      })
     };
 
     /**

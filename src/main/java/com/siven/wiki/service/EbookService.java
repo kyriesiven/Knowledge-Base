@@ -6,8 +6,9 @@ import com.github.pagehelper.PageInfo;
 import com.siven.wiki.domain.Ebook;
 import com.siven.wiki.domain.EbookExample;
 import com.siven.wiki.mapper.EbookMapper;
-import com.siven.wiki.req.EbookReq;
-import com.siven.wiki.resp.EbookResp;
+import com.siven.wiki.req.EbookQueryReq;
+import com.siven.wiki.req.EbookSaveReq;
+import com.siven.wiki.resp.EbookQueryResp;
 import com.siven.wiki.resp.PageResp;
 import com.siven.wiki.util.CopyUtil;
 import org.slf4j.Logger;
@@ -26,7 +27,7 @@ public class EbookService{
     @Resource
     private EbookMapper ebookMapper;
 
-    public PageResp<EbookResp> list(EbookReq req){
+    public PageResp<EbookQueryResp> list(EbookQueryReq req){
 
         EbookExample ebookExample = new EbookExample();
         EbookExample.Criteria criteria = ebookExample.createCriteria();   // Criteria 对象，供后续链式调用
@@ -58,14 +59,33 @@ public class EbookService{
 //        }
 
 
-        // 列表复制
-        List<EbookResp> List = CopyUtil.copyList(ebookList, EbookResp.class);
+        // 列表复制                                ebookList拷贝至目标类型EbookResp
+        List<EbookQueryResp> List = CopyUtil.copyList(ebookList, EbookQueryResp.class);
 
-        PageResp<EbookResp> pageResp = new PageResp();
+        PageResp<EbookQueryResp> pageResp = new PageResp();
         pageResp.setTotal(pageInfo.getTotal());
         pageResp.setList(List);
 
         return pageResp;
+    }
+
+    /**
+     * 保存前端编辑
+     */
+    public void save(EbookSaveReq req){
+
+        // 将请求参数变为实体
+        Ebook ebook = CopyUtil.copy(req, Ebook.class);
+
+        if (ObjectUtils.isEmpty(req.getId())){
+            // 新增
+            ebookMapper.insert(ebook);
+        }else {
+            // 更新
+                                    // 传入实体ebook
+            ebookMapper.updateByPrimaryKey(ebook);
+        }
+
     }
 
 }
