@@ -87,7 +87,7 @@ export default defineComponent({
       axios.get( "/ebook/list",{
         params:{
           page: 1,
-          size: 100
+          size: 1000  // 最多查1000条
         }
       }).then((response) => {
         const data = response.data;
