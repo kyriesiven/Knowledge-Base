@@ -6,12 +6,8 @@
       <p>
         <a-form layout="inline" :model="param">
           <a-form-item>
-            <a-input v-model:value="param.name" placeholder="名称">
-            </a-input>
-          </a-form-item>
-          <a-form-item>
-            <a-button type="primary" @click="handleQuery({page: 1, size: pagination.pageSize})">
-              查询
+            <a-button type="primary" @click="handleQuery()">
+              刷新
             </a-button>
           </a-form-item>
           <a-form-item>
@@ -25,9 +21,8 @@
           :columns="columns"
           :row-key="record => record.id"
           :data-source="categorys"
-          :pagination="pagination"
           :loading="loading"
-          @change="handleTableChange"
+          :pagination="false"
       >
         <template #cover="{ text: cover }">
           <img v-if="cover" :src="cover" alt="avatar" />
@@ -84,11 +79,6 @@ export default defineComponent({
     const param:any = ref({});
     param.value = {};
     const categorys:any = ref();
-    const pagination:any = ref({
-      current: 1,
-      pageSize: 10,
-      total: 0
-    });
     const loading:any = ref(false);
 
     const columns:any = [
@@ -115,39 +105,19 @@ export default defineComponent({
     /**
      * 数据查询
      **/
-    const handleQuery = (p: any) => {
+    const handleQuery = () => {
       loading.value = true;
-      axios.get("/category/list", {
-        params:{
-          page: p.page,
-          size: p.size,
-          name: param.value.name
-        }
-      }).then((response) => {
+      axios.get("/category/all",
+      ).then((response) => {
         loading.value = false;
         const data = response.data;
         if (data.success){
-          categorys.value = data.content.list;  // list即后端返回数据中content下的list
-
-          // 重置分页按钮
-          pagination.value.current = p.page;
-          pagination.value.total = data.content.total;
+          categorys.value = data.content;  // list即后端返回数据中content下的list
         } else {
           message.error(data.message);
         }
 
 
-      });
-    };
-
-    /**
-     * 表格点击页码时触发
-     */
-    const handleTableChange = (pagination: any) => {
-      console.log("看看自带的分页参数都有啥：" + pagination);
-      handleQuery({
-        page: pagination.current,
-        size: pagination.pageSize
       });
     };
 
@@ -166,15 +136,7 @@ export default defineComponent({
 
 
           // 重新加载列表
-          handleQuery({
-            /**
-             * page size与后端传入参数一致
-             *
-             */
-            // 重新查询当前这个分页组件，所在的这个页码
-            page: pagination.value.current,
-            size: pagination.value.pageSize
-          });
+          handleQuery();
         }else {
           message.error(data.message);
         }
@@ -205,39 +167,21 @@ export default defineComponent({
         const data = response.data;  // data = commonResp
         if (data.success) {
           // 重新加载列表
-          handleQuery({
-            /**
-             * page size与后端传入参数一致
-             *
-             */
-            // 重新查询当前这个分页组件，所在的这个页码
-            page: pagination.value.current,
-            size: pagination.value.pageSize
-          });
+          handleQuery();
         }
       });
     };
 
     onMounted(() => {
-      handleQuery({
-        /**
-         * page size与后端传入参数一致
-         *
-         */
-        // 初始页面为1
-        page: 1,
-        size: pagination.value.pageSize
-      });
+      handleQuery();
     });
 
     return {
       // 表格
       param,
       categorys,
-      pagination,
       columns,
       loading,
-      handleTableChange,
       handleQuery,
 
       // 操作

@@ -31,9 +31,25 @@ public class CategoryService {
     @Resource
     private SnowFlake snowFlake;
 
+
+    public List<CategoryQueryResp> all(){
+
+        CategoryExample categoryExample = new CategoryExample();
+        categoryExample.setOrderByClause("sort asc");  // 按顺序
+        List<Category> categoryList = categoryMapper.selectByExample(categoryExample);  // 查询
+
+        // 列表复制                                categoryList拷贝至目标类型CategoryResp
+        List<CategoryQueryResp> list = CopyUtil.copyList(categoryList, CategoryQueryResp.class);
+
+
+
+        return list;
+    }
+
     public PageResp<CategoryQueryResp> list(CategoryQueryReq req){
 
         CategoryExample categoryExample = new CategoryExample();
+        categoryExample.setOrderByClause("sort asc");  // 按顺序
         CategoryExample.Criteria criteria = categoryExample.createCriteria();   // Criteria 对象，供后续链式调用
 
 
