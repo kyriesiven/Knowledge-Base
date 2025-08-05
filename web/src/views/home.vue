@@ -71,11 +71,17 @@ for (let i = 0; i < 23; i++) {
 export default defineComponent({
   name: 'Home',
   setup() {
-    const ebooks:any = ref();
+    /**
+     * const是常量
+     * let是变量
+     **/
+
+    const ebooks:any = ref(); // ref响应式
     //const ebooks1 = reactive({books: []});
 
     const level1:any =  ref();
     let categorys: any;
+
     /**
      * 查询所有分类
      **/
@@ -96,30 +102,39 @@ export default defineComponent({
     };
 
     const isShowWelcome:any = ref(true);
+    let categoryId2:any = 0;
 
-    const handleClick = (value:any) => {
-      console.log("menu click", value)
-      // if (value.key == "welcome"){
-      //   isShowWelcome.value = true;
-      // }else {
-      //   isShowWelcome.value = false;
-      // }
-      isShowWelcome.value = value.key == "welcome";
-    };
-
-
-    onMounted(() => {
-      handleQueryCategory();
+    const handleQueryEbook = () => {
       axios.get( "/ebook/list",{
         params:{
           page: 1,
-          size: 1000  // 最多查1000条
+          size: 1000,  // 最多查1000条
+          categoryId2: categoryId2
         }
       }).then((response) => {
         const data = response.data;
         ebooks.value = data.content.list;
         // ebooks1.books = data.content;
       });
+    };
+
+    const handleClick = (value:any) => {
+      console.log("menu click", value)
+
+      // isShowWelcome.value = value.key == "welcome";
+      if (value.key == "welcome"){
+        isShowWelcome.value = true;
+      }else {
+        categoryId2 = value.key;
+        isShowWelcome.value = false;
+        handleQueryEbook();
+      }
+
+    };
+
+    onMounted(() => {
+      handleQueryCategory();
+      handleQueryEbook();
     });
 
     return {
