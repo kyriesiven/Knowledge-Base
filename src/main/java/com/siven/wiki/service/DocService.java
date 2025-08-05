@@ -1,0 +1,116 @@
+package com.siven.wiki.service;
+
+
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
+import com.siven.wiki.domain.Doc;
+import com.siven.wiki.domain.DocExample;
+import com.siven.wiki.mapper.DocMapper;
+import com.siven.wiki.req.DocQueryReq;
+import com.siven.wiki.req.DocSaveReq;
+import com.siven.wiki.resp.DocQueryResp;
+import com.siven.wiki.resp.PageResp;
+import com.siven.wiki.util.CopyUtil;
+import com.siven.wiki.util.SnowFlake;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.util.ObjectUtils;
+
+import javax.annotation.Resource;
+import java.util.List;
+
+@Service
+public class DocService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DocService.class);
+
+    @Resource
+    private DocMapper docMapper;
+
+    @Resource
+    private SnowFlake snowFlake;
+
+
+    public List<DocQueryResp> all(){
+
+        DocExample docExample = new DocExample();
+        docExample.setOrderByClause("sort asc");  // 按顺序
+        List<Doc> docList = docMapper.selectByExample(docExample);  // 查询
+
+        // 列表复制                                docList拷贝至目标类型DocResp
+        List<DocQueryResp> list = CopyUtil.copyList(docList, DocQueryResp.class);
+
+
+
+        return list;
+    }
+
+    public PageResp<DocQueryResp> list(DocQueryReq req){
+
+        DocExample docExample = new DocExample();
+        docExample.setOrderByClause("sort asc");  // 按顺序
+        DocExample.Criteria criteria = docExample.createCriteria();   // Criteria 对象，供后续链式调用
+
+
+        /**
+         * 实现了分页查询电子书列表的功能。
+         * 通过PageHelper插件对查询结果进行分页处理，获取当前页数据，
+         * 并使用PageInfo封装分页信息（如总行数、总页数），最后记录日志输出分页详情。
+         */
+        PageHelper.startPage(req.getPage(), req.getSize());  // 开启分页插件，设置当前页码和每页显示条数
+        List<Doc> docList = docMapper.selectByExample(docExample);  // 查询
+        PageInfo<Doc> pageInfo = new PageInfo<>(docList);
+        LOG.info("总行数：{}", pageInfo.getTotal());
+        LOG.info("总页数：{}", pageInfo.getPages());
+
+//        List<DocResp> respList = new ArrayList<>();
+//        for (Doc doc : docList){
+//              //DocResp docResp = new DocResp();
+//              //BeanUtils.copyProperties(doc,docResp);  // 拷贝属性：doc -> docResp
+
+//              // 对象复制
+//              DocResp docResp = CopyUtil.copy(doc, DocResp.class);
+
+//            respList.add(docResp);
+//        }
+
+
+        // 列表复制                                docList拷贝至目标类型DocResp
+        List<DocQueryResp> List = CopyUtil.copyList(docList, DocQueryResp.class);
+
+        PageResp<DocQueryResp> pageResp = new PageResp();
+        pageResp.setTotal(pageInfo.getTotal());
+        pageResp.setList(List);
+
+        return pageResp;
+    }
+
+    /**
+     * 保存前端编辑
+     */
+    public void save(DocSaveReq req){
+
+        // 将请求参数变为实体
+        Doc doc = CopyUtil.copy(req, Doc.class);
+
+        if (ObjectUtils.isEmpty(req.getId())){
+            // 新增
+            doc.setId(snowFlake.nextId());
+            docMapper.insert(doc);
+        }else {
+            // 更新
+                                    // 传入实体doc
+            docMapper.updateByPrimaryKey(doc);
+        }
+
+    }
+
+    /**
+     * 删除
+     */
+    public void delete(Long id){
+        docMapper.deleteByPrimaryKey(id);
+    }
+
+}
