@@ -72,6 +72,9 @@
       <a-form-item label="顺序">
         <a-input v-model:value="doc.sort" />
       </a-form-item>
+      <a-form-item label="内容">
+        <div id="content"></div>
+      </a-form-item>
     </a-form>
   </a-modal>
 </template>
@@ -83,6 +86,7 @@ import {message, Modal} from 'ant-design-vue';
 import {Tool} from '@/util/tool';
 import {useRoute} from "vue-router";
 import ExclamationCircleOutlined from "@ant-design/icons-vue/ExclamationCircleOutlined";
+import E from 'wangeditor';  // 富文本
 
 export default defineComponent({
   name: 'AdminDoc',
@@ -160,6 +164,10 @@ export default defineComponent({
     const doc:any = ref({});
     const modalVisible:any = ref(false);     // 模态框是否可见
     const modalLoading:any = ref(false);     // 模态框加载状态
+
+    const editor = new E('#content');  // 富文本
+
+
     const handleModalOk = () => {
       modalLoading.value = true;
       axios.post("doc/save", doc.value).then((response) => {
@@ -255,6 +263,10 @@ export default defineComponent({
 
       // 为选择树添加一个“无”(unshift在数组前面添加元素，push在数组后面添加元素)
       treeSelectData.value.unshift({id:0, name: "无"})
+
+      setTimeout(function () {
+        editor.create();  // 创建富文本
+      },100)
     };
 
     /**
@@ -270,6 +282,10 @@ export default defineComponent({
 
       // 为选择树添加一个“无”(unshift在数组前面添加元素，push在数组后面添加元素)
       treeSelectData.value.unshift({id:0, name: "无"})
+
+      setTimeout(function () {
+        editor.create();  // 创建富文本
+      },100)
     };
 
     /**
