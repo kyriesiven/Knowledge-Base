@@ -55,4 +55,14 @@ public class DocController {
         docService.delete(list);
         return resp;
     }
+
+    // 查找文本内容
+    @GetMapping("/find-content/{id}")
+    public CommonResp findContent(@PathVariable Long id) {
+
+        CommonResp<String> resp = new CommonResp<>();
+        String content = docService.findContent(id);
+        resp.setContent(content);
+        return resp;
+    }
 }

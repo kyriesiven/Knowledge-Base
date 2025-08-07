@@ -163,8 +163,6 @@ export default defineComponent({
         } else {
           message.error(data.message);
         }
-
-
       });
     };
 
@@ -267,11 +265,26 @@ export default defineComponent({
     };
 
     /**
+     * 文档内容（content）查询
+     **/
+    const handleQueryContent = () => {
+      axios.get("/doc/find-content/" + doc.value.id).then((response) => {
+        const data = response.data;
+        if (data.success){
+          editor.txt.html(data.content);
+        } else {
+          message.error(data.message);
+        }
+      });
+    };
+
+    /**
      * 编辑
      */
     const edit:any = (record: any) => {
       modalVisible.value = true;
-      doc.value = Tool.copy(record)
+      doc.value = Tool.copy(record);
+      handleQueryContent();
 
       // 不能选择当前节点及其所有子孙节点，作为父节点，会使树断开
       treeSelectData.value = Tool.copy(level1.value)
