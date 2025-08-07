@@ -174,7 +174,8 @@ export default defineComponent({
     const treeSelectData:any = ref();
     treeSelectData.value = [];
 
-    const doc:any = ref({});
+    const doc:any = ref();
+    doc.value = {};
     const modalVisible:any = ref(false);     // 模态框是否可见
     const modalLoading:any = ref(false);     // 模态框加载状态
 
@@ -184,6 +185,7 @@ export default defineComponent({
 
     const handleSave = () => {
       modalLoading.value = true;
+      doc.value.content = editor.txt.html()
       axios.post("doc/save", doc.value).then((response) => {
         modalLoading.value = false;
         const data = response.data;  // data = commonResp
