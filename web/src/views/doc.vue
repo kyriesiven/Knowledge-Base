@@ -2,6 +2,7 @@
   <a-layout>
     <a-layout-content :style="{ background: '#fff', padding: '24px', margin: 0, minHeight: '280px' }">
       <a-row>
+        <h3 v-if="level1.length === 0">对不起，还未添加相关文档！</h3>
         <a-col :span="6">
           <a-tree
               v-if="level1.length > 0"
