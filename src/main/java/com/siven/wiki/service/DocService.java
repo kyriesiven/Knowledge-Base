@@ -36,9 +36,10 @@ public class DocService {
     private SnowFlake snowFlake;
 
 
-    public List<DocQueryResp> all(){
+    public List<DocQueryResp> all(Long ebookId){
 
         DocExample docExample = new DocExample();
+        docExample.createCriteria().andEbookIdEqualTo(ebookId);
         docExample.setOrderByClause("sort asc");  // 按顺序
         List<Doc> docList = docMapper.selectByExample(docExample);  // 查询
 
