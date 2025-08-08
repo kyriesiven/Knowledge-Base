@@ -92,7 +92,7 @@
         </a-col>
       </a-row>
 
-      <a-drawer width="900" placement="right" :closable="false" :visible="drawerVisible" @close="onDrawerClose">
+      <a-drawer width="900" placement="left" :closable="false" :visible="drawerVisible" @close="onDrawerClose">
         <div class="wangeditor" :innerHTML="previewHtml"></div>
       </a-drawer>
 
