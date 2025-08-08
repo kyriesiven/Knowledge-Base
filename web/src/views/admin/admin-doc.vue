@@ -186,7 +186,9 @@ export default defineComponent({
 
     // -------- 表单 ---------
     const doc:any = ref();
-    doc.value = {};
+    doc.value = {
+      ebookId: route.query.ebookId
+    };
     const modalVisible:any = ref(false);     // 模态框是否可见
     const modalLoading:any = ref(false);     // 模态框加载状态
 
@@ -316,9 +318,6 @@ export default defineComponent({
       // 清空富文本框
       editor.txt.html("");
       modalVisible.value = true;
-      doc.value = {
-        ebookId: route.query.ebookId
-      };
 
       treeSelectData.value = Tool.copy(level1.value)
 
