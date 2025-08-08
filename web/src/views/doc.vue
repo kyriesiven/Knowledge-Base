@@ -9,6 +9,7 @@
               @select="onSelect"
               :replaceFields="{title: 'name', key: 'id', value: 'id'}"
               :defaultExpandAll="true"
+              :defaultSelectedKeys="defaultSelectedKeys"
           >
           </a-tree>
         </a-col>
@@ -30,9 +31,11 @@ import {useRoute} from "vue-router";
 export default defineComponent({
   name: 'Doc',
   setup() {
-    const route = useRoute();
-    const docs:any = ref();
-    const html:any = ref();
+    const route = useRoute();  // 初始化路由，获取路由传递中的值
+    const docs:any = ref();   // 文档树
+    const html:any = ref();  // 文档内容
+    const defaultSelectedKeys:any = ref();  // 默认选中的key
+    defaultSelectedKeys.value = []; // 初始化定义，初始化时放个空
 
     /**
      * 一级文档树，children属性就是二级文档
@@ -49,6 +52,20 @@ export default defineComponent({
     level1.value = [];
 
     /**
+     * 内容查询
+     **/
+    const handleQueryContent = (id: number) => {
+      axios.get("/doc/find-content/" + id).then((response) => {
+        const data = response.data;
+        if (data.success) {
+          html.value = data.content;
+        } else {
+          message.error(data.message);
+        }
+      });
+    };
+
+    /**
      * 数据查询
      **/
     const handleQuery = () => {
@@ -59,20 +76,13 @@ export default defineComponent({
 
           level1.value = [];
           level1.value = Tool.array2Tree(docs.value, 0);
-        } else {
-          message.error(data.message);
-        }
-      });
-    };
 
-    /**
-     * 内容查询
-     **/
-    const handleQueryContent = (id: number) => {
-      axios.get("/doc/find-content/" + id).then((response) => {
-        const data = response.data;
-        if (data.success) {
-          html.value = data.content;
+          if (Tool.isNotEmpty(level1.value)) {
+            console.log("Tool树形结构：", level1);
+            defaultSelectedKeys.value = [level1.value[0].id];
+            handleQueryContent(level1.value[0].id);
+          }
+
         } else {
           message.error(data.message);
         }
@@ -94,14 +104,18 @@ export default defineComponent({
     return {
       level1,
       html,
-      onSelect
+      onSelect,
+      defaultSelectedKeys
     }
   }
 });
 </script>
 
 <style>
-/* wangeditor默认样式, 参照: http://www.wangeditor.com/doc/pages/02-%E5%86%85%E5%AE%B9%E5%A4%84%E7%90%86/03-%E8%8E%B7%E5%8F%96html.html */
+/* 没有加scopde参数  说明样式是全局的 */
+
+/* wangeditor默认样式, 参照: http://www.wangeditor.com/doc
+/pages/02-%E5%86%85%E5%AE%B9%E5%A4%84%E7%90%86/03-%E8%8E%B7%E5%8F%96html.html */
 /* table 样式 */
 .wangeditor table {
   border-top: 1px solid #ccc;
