@@ -70,7 +70,9 @@ public class UserService {
      * 保存
      */
     public void save(UserSaveReq req) {
+
         User user = CopyUtil.copy(req, User.class);
+
         if (ObjectUtils.isEmpty(req.getId())) {
             User userDB = selectByLoginName(req.getLoginName());
             if (ObjectUtils.isEmpty(userDB)) {
@@ -84,7 +86,8 @@ public class UserService {
             }
         } else {
             // 更新
-            userMapper.updateByPrimaryKey(user);
+            user.setLoginName(null); // 将前端传入的登录名设置为null,防止修改登录名 （test, 测试， test1234）-》（null, 测试， test1234）
+            userMapper.updateByPrimaryKeySelective(user);  // Selective：里面的属性有值才更新 (不存在Null才更新值)
         }
     }
 
