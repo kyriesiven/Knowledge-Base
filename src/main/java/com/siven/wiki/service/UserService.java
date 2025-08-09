@@ -87,6 +87,7 @@ public class UserService {
         } else {
             // 更新
             user.setLoginName(null); // 将前端传入的登录名设置为null,防止修改登录名 （test, 测试， test1234）-》（null, 测试， test1234）
+            user.setPassword(null);
             userMapper.updateByPrimaryKeySelective(user);  // Selective：里面的属性有值才更新 (不存在Null才更新值)
         }
     }
