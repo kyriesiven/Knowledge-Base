@@ -49,7 +49,7 @@ export default defineComponent({
      *   }]
      * }]
      */
-    const level1 = ref(); // 一级文档树，children属性就是二级文档
+    const level1:any = ref(); // 一级文档树，children属性就是二级文档
     level1.value = [];
 
     /**
