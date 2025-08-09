@@ -1,6 +1,7 @@
 package com.siven.wiki.controller;
 
 import com.siven.wiki.req.UserQueryReq;
+import com.siven.wiki.req.UserResetPasswordReq;
 import com.siven.wiki.req.UserSaveReq;
 import com.siven.wiki.resp.CommonResp;
 import com.siven.wiki.resp.PageResp;
@@ -39,6 +40,14 @@ public class UserController {
     public CommonResp delete(@PathVariable Long id) {
         CommonResp resp = new CommonResp<>();
         userService.delete(id);
+        return resp;
+    }
+
+    @PostMapping("/reset-password")
+    public CommonResp resetPassword(@Valid @RequestBody UserResetPasswordReq req) {
+        req.setPassword(DigestUtils.md5DigestAsHex(req.getPassword().getBytes()));
+        CommonResp resp = new CommonResp<>();
+        userService.resetPassword(req);
         return resp;
     }
 }

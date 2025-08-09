@@ -8,6 +8,7 @@ import com.siven.wiki.exception.BusinessException;
 import com.siven.wiki.exception.BusinessExceptionCode;
 import com.siven.wiki.mapper.UserMapper;
 import com.siven.wiki.req.UserQueryReq;
+import com.siven.wiki.req.UserResetPasswordReq;
 import com.siven.wiki.req.UserSaveReq;
 import com.siven.wiki.resp.PageResp;
 import com.siven.wiki.resp.UserQueryResp;
@@ -106,6 +107,15 @@ public class UserService {
         } else {
             return userList.get(0);
         }
+    }
+
+    /**
+     * 修改密码
+     */
+    public void resetPassword(UserResetPasswordReq req) {
+
+        User user = CopyUtil.copy(req, User.class);
+        userMapper.updateByPrimaryKeySelective(user);  // Selective：里面的属性有值才更新 (不存在Null才更新值)
     }
 
 }
