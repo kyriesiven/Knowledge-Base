@@ -76,18 +76,21 @@ import axios from 'axios';
 import { message } from 'ant-design-vue';
 import {Tool} from "@/util/tool";
 
+declare let hexMd5: any;
+declare let KEY: any;
+
 export default defineComponent({
   name: 'AdminUser',
   setup() {
-    const param = ref();
+    const param:any = ref();
     param.value = {};
-    const users = ref();
-    const pagination = ref({
+    const users:any = ref();
+    const pagination:any = ref({
       current: 1,
       pageSize: 10,
       total: 0
     });
-    const loading = ref(false);
+    const loading:any = ref(false);
 
     const columns = [
       {
@@ -149,11 +152,14 @@ export default defineComponent({
     };
 
     // -------- 表单 ---------
-    const user = ref();
-    const modalVisible = ref(false);
-    const modalLoading = ref(false);
+    const user:any = ref();
+    const modalVisible:any = ref(false);
+    const modalLoading:any = ref(false);
     const handleModalOk = () => {
       modalLoading.value = true;
+
+      user.value.password = hexMd5(user.value.password + KEY)   // KEY：盐值
+
       axios.post("/user/save", user.value).then((response) => {
         modalLoading.value = false;
         const data = response.data; // data = commonResp
