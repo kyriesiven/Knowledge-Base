@@ -7,10 +7,12 @@ import com.siven.wiki.domain.UserExample;
 import com.siven.wiki.exception.BusinessException;
 import com.siven.wiki.exception.BusinessExceptionCode;
 import com.siven.wiki.mapper.UserMapper;
+import com.siven.wiki.req.UserLoginReq;
 import com.siven.wiki.req.UserQueryReq;
 import com.siven.wiki.req.UserResetPasswordReq;
 import com.siven.wiki.req.UserSaveReq;
 import com.siven.wiki.resp.PageResp;
+import com.siven.wiki.resp.UserLoginResp;
 import com.siven.wiki.resp.UserQueryResp;
 import com.siven.wiki.util.CopyUtil;
 import com.siven.wiki.util.SnowFlake;
@@ -34,6 +36,9 @@ public class UserService {
     @Resource
     private SnowFlake snowFlake;
 
+    /**
+     * 查询所有
+     */
     public PageResp<UserQueryResp> list(UserQueryReq req) {
         UserExample userExample = new UserExample();
         UserExample.Criteria criteria = userExample.createCriteria();
@@ -97,6 +102,9 @@ public class UserService {
         userMapper.deleteByPrimaryKey(id);
     }
 
+    /**
+     * 根据登录名查询
+     */
     public User selectByLoginName(String LoginName){
         UserExample userExample = new UserExample();
         UserExample.Criteria criteria = userExample.createCriteria();
@@ -116,6 +124,31 @@ public class UserService {
 
         User user = CopyUtil.copy(req, User.class);
         userMapper.updateByPrimaryKeySelective(user);  // Selective：里面的属性有值才更新 (不存在Null才更新值)
+    }
+
+    /**
+     * 登录
+     */
+    public UserLoginResp login(UserLoginReq req) {
+
+        User userDB = selectByLoginName(req.getLoginName());
+        if (ObjectUtils.isEmpty(userDB)) {
+            // 用户名不存在
+            LOG.info("用户名不存在，{}", req.getLoginName());
+            throw new BusinessException(BusinessExceptionCode.LOGIN_USER_ERROR);
+        } else {
+            if (userDB.getPassword().equals(req.getPassword())){
+                // 登录成功
+                UserLoginResp userLoginResp = CopyUtil.copy(userDB, UserLoginResp.class);
+                return userLoginResp;
+            } else {
+                // 密码不对
+                LOG.info("密码不对，输入密码{}，数据库密码：{}", req.getLoginName(), userDB.getPassword());
+                throw new BusinessException(BusinessExceptionCode.LOGIN_USER_ERROR);
+
+            }
+        }
+
     }
 
 }

@@ -1,10 +1,12 @@
 package com.siven.wiki.controller;
 
+import com.siven.wiki.req.UserLoginReq;
 import com.siven.wiki.req.UserQueryReq;
 import com.siven.wiki.req.UserResetPasswordReq;
 import com.siven.wiki.req.UserSaveReq;
 import com.siven.wiki.resp.CommonResp;
 import com.siven.wiki.resp.PageResp;
+import com.siven.wiki.resp.UserLoginResp;
 import com.siven.wiki.resp.UserQueryResp;
 import com.siven.wiki.service.UserService;
 import org.springframework.util.DigestUtils;
@@ -48,6 +50,15 @@ public class UserController {
         req.setPassword(DigestUtils.md5DigestAsHex(req.getPassword().getBytes()));
         CommonResp resp = new CommonResp<>();
         userService.resetPassword(req);
+        return resp;
+    }
+
+    @PostMapping("/login")
+    public CommonResp login(@Valid @RequestBody UserLoginReq req) {
+        req.setPassword(DigestUtils.md5DigestAsHex(req.getPassword().getBytes()));
+        CommonResp<UserLoginResp> resp = new CommonResp<>();
+        UserLoginResp userLoginResp = userService.login(req);
+        resp.setContent(userLoginResp);
         return resp;
     }
 }
