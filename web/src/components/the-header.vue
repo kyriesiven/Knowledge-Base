@@ -4,6 +4,9 @@
     <a class="login-menu" @click="showLoginModal">
       <span>登录</span>
     </a>
+    <a class="ai" href="http://127.0.0.1:5501/pages/spring-ai.html" target="_blank">
+      <span>学习助手</span>
+    </a>
     <a-menu
         theme="dark"
         mode="horizontal"
@@ -43,6 +46,7 @@
     </a-modal>
 
   </a-layout-header>
+
 </template>
 
 <script lang="ts">
@@ -96,6 +100,11 @@ export default defineComponent({
 
 <style>
 .login-menu {
+  float: right;
+  color: white;
+}
+.ai {
+  margin-right: 10px;
   float: right;
   color: white;
 }
