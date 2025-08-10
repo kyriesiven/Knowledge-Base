@@ -1,14 +1,18 @@
 import { createStore } from 'vuex'
 
-const store = createStore({
+declare let SessionStorage: any;
+const USER = "USER";
+
+const store:any = createStore({
   state: {
-    user:{}
+    user: SessionStorage.get(USER) || {}
   },
 
   // 对变量操作（同步）  页面方法使用commit触发
   mutations: {
     setUser(state, user) {
       state.user = user
+      SessionStorage.set(USER, user)
     }
   },
 
@@ -19,4 +23,4 @@ const store = createStore({
   }
 })
 
-export default store
+export default store;
