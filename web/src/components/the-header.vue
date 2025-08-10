@@ -7,7 +7,7 @@
     <a class="login-menu" v-show="!user.id" @click="showLoginModal">
       <span>登录</span>
     </a>
-    <a class="ai" href="http://127.0.0.1:5501/pages/spring-ai.html" target="_blank">
+    <a class="ai" @click="openPopup">
       <span>学习助手</span>
     </a>
     <a-menu
@@ -56,6 +56,7 @@
 import { defineComponent, ref } from 'vue';
 import axios from 'axios';
 import { message } from 'ant-design-vue';
+import store from "@/store";
 
 declare let hexMd5: any;
 declare let KEY: any;
@@ -78,6 +79,20 @@ export default defineComponent({
       loginModalVisible.value = true;
     };
 
+    // AI聊天
+    const openPopup = () => {
+      const width = 800;
+      const height = 600;
+      const left = (screen.width - width) / 2;
+      const top = (screen.height - height) / 2;
+
+      window.open(
+          'http://127.0.0.1:5501/pages/spring-ai.html',
+          '学习助手',
+          `width=${width},height=${height},left=${left},top=${top},resizable=yes`
+      );
+    }
+
     // 登录
     const login = () => {
       console.log("开始登录")
@@ -90,6 +105,7 @@ export default defineComponent({
           loginModalVisible.value = false;
           message.success("登录成功！");
           user.value = data.content;
+          store.commit("setUser", user.value)
         } else {
           message.error(data.message);
         }
@@ -101,8 +117,9 @@ export default defineComponent({
       loginModalLoading,
       showLoginModal,
       loginUser,
+      openPopup,
       login,
-      user
+      user,
     }
   }
 });
