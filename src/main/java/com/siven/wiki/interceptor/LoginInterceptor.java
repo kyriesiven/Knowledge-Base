@@ -25,19 +25,21 @@ public class LoginInterceptor implements HandlerInterceptor {
     @Resource
     private RedisTemplate redisTemplate;
 
-    @Override
+    @Override   // preHandle() - 请求预处理
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         // 打印请求信息
         LOG.info("------------- LoginInterceptor 开始 -------------");
+        // 记录请求开始时间
         long startTime = System.currentTimeMillis();
         request.setAttribute("requestStartTime", startTime);
 
-        // OPTIONS请求不做校验,
+        // 放行 OPTIONS 请求（跨域预检）
         // 前后端分离的架构, 前端会发一个OPTIONS请求先做预检, 对预检请求不做校验
         if(request.getMethod().toUpperCase().equals("OPTIONS")){
             return true;
         }
 
+        // 获取请求路径
         String path = request.getRequestURL().toString();
         LOG.info("接口登录拦截：，path：{}", path);
 
@@ -47,27 +49,30 @@ public class LoginInterceptor implements HandlerInterceptor {
         if (token == null || token.isEmpty()) {
             LOG.info( "token为空，请求被拦截" );
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            return false;
+            return false; // 拦截请求
         }
+
+        // 检查 Redis 中是否存在该 Token
         Object object = redisTemplate.opsForValue().get(token);
         if (object == null) {
             LOG.warn( "token无效，请求被拦截" );
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            return false;
+            return false; // 拦截请求
         } else {
             LOG.info("已登录：{}", object);
-            return true;
+            return true; // 放行请求
         }
     }
 
-    @Override
+    @Override  // postHandle() - 请求后处理
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
         long startTime = (Long) request.getAttribute("requestStartTime");
         LOG.info("------------- LoginInterceptor 结束 耗时：{} ms -------------", System.currentTimeMillis() - startTime);
     }
 
-    @Override
+    @Override  // afterCompletion() - 请求完成后
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
 //        LOG.info("LogInterceptor 结束");
+//        可在此处处理资源清理或异常日志
     }
 }
