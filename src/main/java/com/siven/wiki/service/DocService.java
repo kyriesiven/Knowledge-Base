@@ -8,6 +8,7 @@ import com.siven.wiki.domain.Doc;
 import com.siven.wiki.domain.DocExample;
 import com.siven.wiki.mapper.ContentMapper;
 import com.siven.wiki.mapper.DocMapper;
+import com.siven.wiki.mapper.DocMapperCust;
 import com.siven.wiki.req.DocQueryReq;
 import com.siven.wiki.req.DocSaveReq;
 import com.siven.wiki.resp.DocQueryResp;
@@ -31,6 +32,8 @@ public class DocService {
     private DocMapper docMapper;
     @Resource
     private ContentMapper contentMapper;
+    @Resource
+    private DocMapperCust docMapperCust;
 
     @Resource
     private SnowFlake snowFlake;
@@ -103,6 +106,8 @@ public class DocService {
         if (ObjectUtils.isEmpty(req.getId())){
             // 新增
             doc.setId(snowFlake.nextId());
+            doc.setViewCount(0);
+            doc.setVoteCount(0);
             docMapper.insert(doc);
 
             // 新增
@@ -138,6 +143,10 @@ public class DocService {
 
     public String findContent(Long id){
         Content content = contentMapper.selectByPrimaryKey(id);
+
+        // 文档阅读数加1
+        docMapperCust.increaseViewCount(id);
+
         if(ObjectUtils.isEmpty(content)){
             return "";
         }else {
