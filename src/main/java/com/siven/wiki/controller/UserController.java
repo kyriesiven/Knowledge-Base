@@ -76,7 +76,7 @@ public class UserController{
         Long token = snowFlake.nextId();
         LOG.info("生成单点登录token:{}，并存入redis", token);
         userLoginResp.setToken(token.toString());
-        redisTemplate.opsForValue().set(token, JSONObject.toJSONString(userLoginResp),3600 * 24, TimeUnit.SECONDS);
+        redisTemplate.opsForValue().set(token.toString(), JSONObject.toJSONString(userLoginResp),3600 * 24, TimeUnit.SECONDS);
                                                    // 远程传输需要序列化  JSONObject.toJSONString
 
         resp.setContent(userLoginResp);
