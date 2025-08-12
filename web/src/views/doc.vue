@@ -1,8 +1,8 @@
 <template>
   <a-layout>
     <a-layout-content :style="{ background: '#fff', padding: '24px', margin: 0, minHeight: '280px' }">
+      <h3 v-if="level1.length === 0">对不起，还未添加相关文档！</h3>
       <a-row>
-        <h3 v-if="level1.length === 0">对不起，还未添加相关文档！</h3>
         <a-col :span="6">
           <a-tree
               v-if="level1.length > 0"
@@ -24,6 +24,11 @@
             <a-divider style="height: 2px; background-color: #9999cc"/>
           </div>
           <div class="wangeditor" :innerHTML="html"></div>
+          <div class="vote-div">
+            <a-button type="primary" shape="round" :size="'large'" @click="vote">
+              <template #icon><LikeOutlined /> &nbsp;点赞：{{doc.voteCount}} </template>
+            </a-button>
+          </div>
         </a-col>
       </a-row>
     </a-layout-content>
@@ -92,8 +97,15 @@ export default defineComponent({
 
           if (Tool.isNotEmpty(level1.value)) {
             console.log("Tool树形结构：", level1);
+
+            // 设置默认文档（用于文档内容）
+            doc.value = level1.value[0];
+
+            // 用于节点选择
             defaultSelectedKeys.value = [level1.value[0].id];
             handleQueryContent(level1.value[0].id);
+
+
           }
 
         } else {
@@ -110,7 +122,21 @@ export default defineComponent({
         // 加载内容
         handleQueryContent(selectedKeys[0]);
       }
-    }
+    };
+
+    /**
+     * 点赞
+     **/
+    const vote = () => {
+      axios.get('/doc/vote/' + doc.value.id).then((response) => {
+        const data = response.data;
+        if (data.success) {
+          doc.value.voteCount++;
+        } else {
+          message.error(data.message);
+        }
+      });
+    };
 
     onMounted(() => {
       handleQuery();
@@ -121,7 +147,8 @@ export default defineComponent({
       html,
       onSelect,
       defaultSelectedKeys,
-      doc
+      doc,
+      vote
     }
   }
 });
@@ -187,5 +214,11 @@ export default defineComponent({
   margin: 20px 10px !important;
   font-size: 16px !important;
   font-weight:600;
+}
+
+/* 点赞 */
+.vote-div {
+  padding: 15px;
+  text-align: center;
 }
 </style>
