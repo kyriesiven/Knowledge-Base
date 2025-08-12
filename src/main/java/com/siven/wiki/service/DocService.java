@@ -6,6 +6,8 @@ import com.github.pagehelper.PageInfo;
 import com.siven.wiki.domain.Content;
 import com.siven.wiki.domain.Doc;
 import com.siven.wiki.domain.DocExample;
+import com.siven.wiki.exception.BusinessException;
+import com.siven.wiki.exception.BusinessExceptionCode;
 import com.siven.wiki.mapper.ContentMapper;
 import com.siven.wiki.mapper.DocMapper;
 import com.siven.wiki.mapper.DocMapperCust;
@@ -14,6 +16,8 @@ import com.siven.wiki.req.DocSaveReq;
 import com.siven.wiki.resp.DocQueryResp;
 import com.siven.wiki.resp.PageResp;
 import com.siven.wiki.util.CopyUtil;
+import com.siven.wiki.util.RedisUtil;
+import com.siven.wiki.util.RequestContext;
 import com.siven.wiki.util.SnowFlake;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,6 +38,8 @@ public class DocService {
     private ContentMapper contentMapper;
     @Resource
     private DocMapperCust docMapperCust;
+    @Resource
+    public RedisUtil redisUtil;
 
     @Resource
     private SnowFlake snowFlake;
@@ -159,7 +165,13 @@ public class DocService {
      * 点赞
      */
     public void vote(Long id) {
-        docMapperCust.increaseVoteCount(id);
+//        docMapperCust.increaseVoteCount(id);
+        // 远程IP+doc.id作为key，24小时内不能重复
+        String ip = RequestContext.getRemoteAddr();
+        if (redisUtil.validateRepeat("DOC_VOTE_" + id + "_" + ip, 3600 * 24)) {
+            docMapperCust.increaseVoteCount(id);
+        } else {
+            throw new BusinessException(BusinessExceptionCode.VOTE_REPEAT);
+        }
     }
-
 }
