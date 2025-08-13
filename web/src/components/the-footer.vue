@@ -17,6 +17,7 @@ export default defineComponent({
       store.state.user
     );
 
+    // WebSocket
     let websocket: any;
     let token: any;
     const onOpen = () => {
