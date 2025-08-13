@@ -19,6 +19,7 @@ import com.siven.wiki.util.CopyUtil;
 import com.siven.wiki.util.RedisUtil;
 import com.siven.wiki.util.RequestContext;
 import com.siven.wiki.util.SnowFlake;
+import com.siven.wiki.websocket.WebSocketServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -40,6 +41,8 @@ public class DocService {
     private DocMapperCust docMapperCust;
     @Resource
     public RedisUtil redisUtil;
+    @Resource
+    public WebSocketServer webSocketServer;
 
     @Resource
     private SnowFlake snowFlake;
@@ -173,6 +176,10 @@ public class DocService {
         } else {
             throw new BusinessException(BusinessExceptionCode.VOTE_REPEAT);
         }
+
+        // 推送消息
+        Doc docDb = docMapper.selectByPrimaryKey(id);
+        webSocketServer.sendInfo("【" + docDb.getName() + "】被点赞！");
     }
 
     public void updateEbookInfo(){
