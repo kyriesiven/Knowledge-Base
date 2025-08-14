@@ -19,7 +19,6 @@ import com.siven.wiki.util.CopyUtil;
 import com.siven.wiki.util.RedisUtil;
 import com.siven.wiki.util.RequestContext;
 import com.siven.wiki.util.SnowFlake;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -45,8 +44,8 @@ public class DocService {
     public RedisUtil redisUtil;
     @Resource WsService wsService;
 
-    @Resource
-    private RocketMQTemplate rocketMQTemplate;
+//    @Resource
+//    private RocketMQTemplate rocketMQTemplate;
 
     @Resource
     private SnowFlake snowFlake;
@@ -185,10 +184,10 @@ public class DocService {
         // 推送消息
         Doc docDb = docMapper.selectByPrimaryKey(id);
         String logId = MDC.get("LOG_ID");
-        // wsService.sendInfo("【" + docDb.getName() + "】被点赞！", logId);
+        wsService.sendInfo("【" + docDb.getName() + "】被点赞！", logId);
 
         // 发送方代码
-        rocketMQTemplate.convertAndSend("VOTE_TOPIC", "【" + docDb.getName() + "】被点赞！");
+//        rocketMQTemplate.convertAndSend("VOTE_TOPIC", "【" + docDb.getName() + "】被点赞！");
     }
 
 
