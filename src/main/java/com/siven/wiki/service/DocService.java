@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
+import java.beans.Transient;
 import java.util.List;
 
 @Service
@@ -105,6 +106,7 @@ public class DocService {
     /**
      * 保存前端编辑
      */
+    @Transient
     public void save(DocSaveReq req){
 
         // 将请求参数变为实体
