@@ -20,6 +20,9 @@ public class WebSocketServer {
      */
     private String token = "";
 
+    /*
+     * HashMap的key为token，value为Session对象(即用户)
+     */
     private static HashMap<String, Session> map = new HashMap<>();
 
     /**
